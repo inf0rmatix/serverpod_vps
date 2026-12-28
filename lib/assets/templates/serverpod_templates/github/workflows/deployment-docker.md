@@ -47,6 +47,7 @@ To reduce the workload on the machine, we do not use Redis in this deployment.
   - [Getting a GitHub Personal Access Token](#getting-a-github-personal-access-token)
   - [Adding the secrets to the repository](#adding-the-secrets-to-the-repository)
 - [Creating the deployment files](#creating-the-deployment-files)
+- [Configuring the HTTP adapter](#configuring-the-http-adapter)
 - [Configuring SSL-certificates](#configuring-ssl-certificates)
 - [Configuring the GitHub-Action](#configuring-the-github-action)
 - [Running the GitHub-Action](#running-the-github-action)
@@ -454,6 +455,20 @@ When `publicPort` is not `443`, URLs must include the port explicitly:
 Add inbound TCP rules for the HTTP and HTTPS host ports you chose (for example
 `8088` and `8443`), in addition to or instead of `80`/`443` depending on your
 setup.
+
+## Configuring the HTTP adapter
+
+Serverpod 4.2 uses a native HTTP adapter by default. Some ARM64 CPUs, including
+the Raspberry Pi 4, lack the required cryptographic extensions and the server
+can crash at startup. On affected machines, add the following top-level setting
+to `<project>_server/config/production.yaml` before building the image:
+
+```yaml
+httpAdapter: io
+```
+
+The production image includes this configuration. For details, see the
+[Serverpod HTTP adapter documentation](https://docs.serverpod.dev/concepts/server-fundamentals/your-serverpod-project#the-http-adapter).
 
 ## Configuring the GitHub-Action
 
